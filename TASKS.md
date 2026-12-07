@@ -9,3 +9,5 @@
 | Verify Last Call BBS on RG353V | Pending | Real hardware, GOG installation, input, audio, graphics, save/restart |
 | Rename repository | Pending | Repository settings |
 | Archive three legacy repositories | Pending | After CI and migration verification; keep history and releases |
+| Cassette Beasts — профіль Mali g2p0 | Підтверджено | RG353V, UnofficialOS 20260624; порівняння кадрів пляжу та журналу GPU, підтвердження власника |
+| FTL — сенсорне керування | Підтверджено | RG353V, UnofficialOS 20260624; Linux-подія дотику та перевірка пальцем власником |

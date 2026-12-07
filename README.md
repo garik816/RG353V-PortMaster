@@ -6,6 +6,8 @@
 
 - Stardew Valley: Touch, Rumble, PWM и DMC (инструкция ниже).
 - [Last Call BBS](ports/lastcallbbs/README.md): самостоятельный порт, GOG-установщик, диагностика и сборка ZIP.
+- [Cassette Beasts](ports/cassettebeasts/README.md) — виправлення артефактів Mali на RG353V.
+- [FTL](ports/ftl/README.md) — сенсорне керування через FTLHELM 1.0.2.
 
 ## Stardew Valley Addons
 
