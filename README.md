@@ -1,4 +1,13 @@
-# PortMaster RG353V Addons
+# RG353V-PortMaster
+
+Единый репозиторий портов и дополнений для Anbernic RG353V.
+
+## Проекты
+
+- Stardew Valley: Touch, Rumble, PWM и DMC (инструкция ниже).
+- [Last Call BBS](ports/lastcallbbs/README.md): самостоятельный порт, GOG-установщик, диагностика и сборка ZIP.
+
+## Stardew Valley Addons
 
 Дополнения для **Stardew Valley mainline + SMAPI** на **Anbernic RG353V / UnofficialOS**:
 
@@ -62,3 +71,8 @@ python3 -m unittest discover -s tests -v
 Объединяет [portmaster-rg353v-rumble-module](https://github.com/garik816/portmaster-rg353v-rumble-module) и [portmaster-rumble](https://github.com/garik816/portmaster-rumble), добавляет PortMaster Touch и интеграцию DMC. Старые репозитории остаются доступны; актуальные дополнения собраны здесь. Исходные авторство и идентификатор rumble-мода сохранены для совместимости с конфигами и GMCM.
 
 Сам порт Stardew Valley остаётся отдельным upstream-проектом; этот репозиторий содержит только дополнения.
+
+
+## Миграция
+
+Last Call BBS перенесён из [lastcallbbs-portmaster](https://github.com/garik816/lastcallbbs-portmaster), исходный коммит `94154e6b96bd9ab584a91e8d1e7a166eef0260b8`. История и старые релизы остаются в исходных репозиториях.
