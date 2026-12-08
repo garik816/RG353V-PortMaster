@@ -10,6 +10,8 @@
 - [FTL](ports/ftl/README.md) — сенсорне керування через FTLHELM 1.0.2.
 - [OpenRA](ports/openra/README.md) — запуск через OpenGL ES на UnofficialOS.
 - [Warzone 2100](ports/warzone2100/README.md) — запуск через OpenGL ES і сенсорне керування на RG353V.
+- [Kingsway](ports/kingsway/README.md) — експериментальний лаунчер для GameMaker 15.
+- [Void War](ports/voidwar/README.md) — експериментальний лаунчер для GameMaker 17.
 
 ## Stardew Valley Addons
 

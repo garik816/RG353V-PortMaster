@@ -1,0 +1,9 @@
+/gamedata/
+/libs/
+/saves/
+/gmloader
+/libc++_shared.so
+/runner.apk
+/log.txt
+/gmrunner.aarch64
+/saves-gmrunner/

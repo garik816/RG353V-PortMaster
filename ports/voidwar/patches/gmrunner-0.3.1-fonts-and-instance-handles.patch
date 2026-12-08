@@ -1,0 +1,132 @@
+diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
+index 2641102..30ec5fe 100644
+--- a/src/render/Renderer.cpp
++++ b/src/render/Renderer.cpp
+@@ -61,7 +61,17 @@ uniform vec4 gm_FogColour;
+ uniform bool gm_AlphaTestEnabled;
+ uniform float gm_AlphaRefValue;
+ void main() {
+-    vec4 c = v_vColour * texture2D(gm_BaseTexture, v_vTexcoord);
++    vec4 sampleColour = texture2D(gm_BaseTexture, v_vTexcoord);
++#ifdef GMR_SDF_TEXT
++    float distance = sampleColour.a;
++#ifdef GMR_SDF_DERIVATIVES
++    float width = max(0.5 * fwidth(distance), 0.005);
++#else
++    float width = 0.035;
++#endif
++    sampleColour = vec4(1.0, 1.0, 1.0, smoothstep(0.5 - width, 0.5 + width, distance));
++#endif
++    vec4 c = v_vColour * sampleColour;
+     if (gm_AlphaTestEnabled && c.a <= gm_AlphaRefValue) discard;
+     if (gm_PS_FogEnabled) c.rgb = gm_FogColour.rgb;
+     gl_FragColor = c;
+@@ -498,6 +508,23 @@ void Renderer::setShader(int shader) {
+     shader_ = shaderValid(shader) ? shader : -1;
+ }
+
++bool Renderer::setSdfText(bool on) {
++    if (on && !triedSdfText_) {
++        triedSdfText_ = true;
++        if (enabled_) {
++            std::string fs = "#define GMR_SDF_TEXT\n";
++            if (!gles_ || derivatives_) fs += "#define GMR_SDF_DERIVATIVES\n";
++            buildProgram(sdfTextProgram_, kDefaultVS, fs + kDefaultFS, "<sdf-text>");
++        }
++    }
++    on = on && sdfTextProgram_.valid;
++    if (on != sdfText_) {
++        flush();
++        sdfText_ = on;
++    }
++    return sdfText_;
++}
++
+ void Renderer::add(Prim prim, const Vertex* v, int n) {
+     if (!enabled_ || n <= 0) return;
+     if (prim != prim_) {
+@@ -582,7 +609,7 @@ void Renderer::flush() {
+         verts_.clear();
+         return;
+     }
+-    Program& p = shader_ >= 0 ? programs_[shader_] : builtin_;
++    Program& p = shader_ >= 0 ? programs_[shader_] : (sdfText_ ? sdfTextProgram_ : builtin_);
+     useProgram(p);
+     if (p.uLighting >= 0) Uniform1i(p.uLighting, 0);  // batched 2D vertices carry no normals
+     bindStages(p);
+@@ -611,7 +638,7 @@ void Renderer::flush() {
+ void Renderer::drawRaw(uint32_t glMode, const uint8_t* data, int count, int stride, const std::vector<Attr>& attrs) {
+     flush();
+     if (!enabled_ || count <= 0 || stride <= 0) return;
+-    Program& p = shader_ >= 0 ? programs_[shader_] : builtin_;
++    Program& p = shader_ >= 0 ? programs_[shader_] : (sdfText_ ? sdfTextProgram_ : builtin_);
+     useProgram(p);
+     bindStages(p);
+     ActiveTexture(TEXTURE0);
+diff --git a/src/render/Renderer.h b/src/render/Renderer.h
+index f3657e3..2dafff1 100644
+--- a/src/render/Renderer.h
++++ b/src/render/Renderer.h
+@@ -120,6 +120,7 @@ public:
+     void setAlphaTest(bool on, float ref);
+     void setFog(bool on, uint32_t gmColor);
+     void setShader(int shader);  // -1 = built-in
++    bool setSdfText(bool on);
+     int shader() const { return shader_; }
+
+     void add(Prim prim, const Vertex* v, int n);
+@@ -194,7 +195,8 @@ private:
+     int attribLocation(Program& p, const std::string& name);
+     void bindStages(Program& p);
+     int shader_ = -1;
+-    Program builtin_;
++    Program builtin_, sdfTextProgram_;
++    bool sdfText_ = false, triedSdfText_ = false;
+     std::vector<Program> programs_;
+     std::vector<Target> targets_;
+     // The window's framebuffer: 0 on desktop GL, an FBO SDL creates on iOS (which has no framebuffer 0).
+diff --git a/src/runtime/Graphics.cpp b/src/runtime/Graphics.cpp
+index a7afb85..625acf5 100644
+--- a/src/runtime/Graphics.cpp
++++ b/src/runtime/Graphics.cpp
+@@ -1443,6 +1443,9 @@ void Graphics::drawText(double x, double y, const std::string& s, double sep, do
+         sa = std::sin(r);
+     }
+     const Font* df = f->dataFont >= 0 ? &rt_.dw.fonts[f->dataFont] : nullptr;
++    // Baked SDF glyphs store distance to the contour in alpha, rather than coverage.
++    bool sdf = df && df->sdfSpread > 0 && shader_ < 0 && r_.setSdfText(true);
++    if (sdf) r_.setFiltering(true);
+     for (size_t li = 0; li < lines.size(); li++) {
+         double lx = halign == 1 ? -std::floor(widths[li] / 2) : (halign == 2 ? -widths[li] : 0);
+         for (char32_t c : lines[li]) {
+@@ -1477,6 +1480,10 @@ void Graphics::drawText(double x, double y, const std::string& s, double sep, do
+         }
+         ly += lh;
+     }
++    if (sdf) {
++        r_.setSdfText(false);
++        r_.setFiltering(texFilter_);
++    }
+ }
+
+ // ---------------------------------------------------------------------------------------------
+diff --git a/src/runtime/lib/MiscLib.cpp b/src/runtime/lib/MiscLib.cpp
+index 004f0fb..0a7e120 100644
+--- a/src/runtime/lib/MiscLib.cpp
++++ b/src/runtime/lib/MiscLib.cpp
+@@ -1074,8 +1074,13 @@ GMFN(surface_create_ext) {  // (name, w, h): an HTML5 canvas-backed surface else
+ // Extension options (2022.2+) aren't loaded from the data: no option has a value.
+ GMFN(extension_get_option_value) { GM_UNUSED_FN_ARGS; return Value(); }
+ GMFN(extension_get_options) { GM_UNUSED_FN_ARGS; return rt.vm.newStruct(nullptr); }
+-// Handles (typed references, 2023.8+) are plain numbers in this runner.
+-GMFN(is_handle) { GM_UNUSED_FN_ARGS; return Value::boolean(false); }
++// Instance handles are stored as numeric IDs. Recognize IDs that resolve to a live instance.
++GMFN(is_handle) {
++    const Value& value = ARG(0);
++    if (!value.isNumeric() || !(value.num() >= 100000 && value.num() <= INT32_MAX)) return boolV(false);
++    const int32_t id = static_cast<int32_t>(value.num());
++    return boolV(value.num() == id && rt.findById(id) != nullptr);
++}
+ GMFN(audio_system_is_initialised) { return boolV(true); }
+ static bool gMouseLocked = false;
+ GMFN(window_mouse_set_locked) { gMouseLocked = B(0); return Value(); }

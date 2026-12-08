@@ -1,0 +1,7 @@
+{
+    "apk_path": "game.port",
+    "save_dir": "saves",
+    "show_cursor": true,
+    "disable_controller": false,
+    "force_platform": "os_windows"
+}
