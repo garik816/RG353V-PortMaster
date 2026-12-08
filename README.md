@@ -8,6 +8,8 @@
 - [Last Call BBS](ports/lastcallbbs/README.md): самостоятельный порт, GOG-установщик, диагностика и сборка ZIP.
 - [Cassette Beasts](ports/cassettebeasts/README.md) — виправлення артефактів Mali на RG353V.
 - [FTL](ports/ftl/README.md) — сенсорне керування через FTLHELM 1.0.2.
+- [OpenRA](ports/openra/README.md) — запуск через OpenGL ES на UnofficialOS.
+- [Warzone 2100](ports/warzone2100/README.md) — запуск через OpenGL ES і сенсорне керування на RG353V.
 
 ## Stardew Valley Addons
 

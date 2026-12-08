@@ -11,3 +11,5 @@
 | Archive three legacy repositories | Pending | After CI and migration verification; keep history and releases |
 | Cassette Beasts — профіль Mali g2p0 | Підтверджено | RG353V, UnofficialOS 20260624; порівняння кадрів пляжу та журналу GPU, підтвердження власника |
 | FTL — сенсорне керування | Підтверджено | RG353V, UnofficialOS 20260624; Linux-подія дотику та перевірка пальцем власником |
+| OpenRA 0.1.0 | Підтверджено запуск Tiberian Dawn | RG353V, UnofficialOS 20260624; меню LÖVE, OpenGL ES і OpenAL |
+| Warzone 2100 0.1.0 | Підтверджено запуск і сенсорне керування | RG353V, UnofficialOS 20260624; OpenGL ES 640×480, дотик і перетягування пальцем |
